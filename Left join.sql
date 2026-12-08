@@ -112,3 +112,49 @@ SELECT
     sf.last_name AS LAST_NAME
 FROM store st
 LEFT JOIN staff sf ON st.manager_staff_id = sf.staff_id;
+
+-- ========================================================
+-- Query 8 (Level 1): Multi-Table LEFT JOIN (Film -> Inventory -> Rental)
+-- Purpose: Track rental activity dates for every film title, including 
+-- catalog items that have never been rented or inventory records.
+-- Key Concept: Sequential LEFT JOINs across 3 tables retain all left 
+-- rows even when downstream references are NULL.
+-- ========================================================
+SELECT 
+    f.title       AS Title, 
+    r.rental_date AS Rental_Date
+FROM film f
+LEFT JOIN inventory i ON f.film_id = i.film_id
+LEFT JOIN rental r    ON i.inventory_id = r.inventory_id;
+
+
+-- ========================================================
+-- Query 9 (Level 2): Customers Without Rentals
+-- Purpose: Identify registered customers who have zero rental records.
+-- Key Concept: LEFT JOIN combined with WHERE right_table.id IS NULL 
+-- filters exclusively for unmatched rows.
+-- ========================================================
+SELECT 
+    c.customer_id AS Customer_ID, 
+    c.first_name  AS First_Name,
+    c.last_name   AS Last_Name
+FROM customer c
+LEFT JOIN rental r ON c.customer_id = r.customer_id
+WHERE r.rental_id IS NULL;
+
+
+-- ========================================================
+-- Query 10 (Level 3): Rental Count Per Staff Member
+-- Purpose: Calculate total rentals processed per staff member, ensuring 
+-- staff with zero rentals are included.
+-- Key Concept: LEFT JOIN + COUNT(r.rental_id) + GROUP BY aggregates 
+-- counts correctly while preserving staff records with 0 rentals.
+-- ========================================================
+SELECT 
+    s.staff_id          AS Staff_ID, 
+    s.first_name        AS First_Name,
+    s.last_name         AS Last_Name, 
+    COUNT(r.rental_id)  AS Total_Rentals
+FROM staff s
+LEFT JOIN rental r ON s.staff_id = r.staff_id
+GROUP BY s.staff_id, s.first_name, s.last_name;
