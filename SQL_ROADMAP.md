@@ -4,9 +4,9 @@ Goal: job-ready SQL for data analysis. Python stays paused until the Phase 6 cap
 Assumption: ~1 hour, 5 days a week. Scale if needed; order does not change.
 
 ## Phase 0 - Base repair (this week)
-- [ ] GROUP BY and aggregates
-- [ ] WHERE vs HAVING (filter rows vs filter groups)
-- Done when: can write a grouped count query unaided
+- [x] GROUP BY and aggregates
+- [x] WHERE vs HAVING (filter rows vs filter groups)
+- Done when: can write a grouped count query unaided and pass 5 escalating tickets + confirm readiness
 
 ## Phase 1 - Joins done properly (weeks 1-2)
 - [ ] INNER JOIN
@@ -51,14 +51,13 @@ Assumption: ~1 hour, 5 days a week. Scale if needed; order does not change.
 - [ ] 10 Sakila business questions, one commented query per file, committed to git
 
 ## Current state
-- Left join concepts 1-7: done in Left join.sql
-- Masterclass L1 (store/staff): done
-- Masterclass L2 (customers with no rentals): not yet completed
-- Phase 0 GROUP BY: in progress
+- Phase 0 (GROUP BY, aggregates, WHERE vs HAVING): completed
+- Phase 1 (Joins done properly): in progress (Topic 1: INNER JOIN)
 
 ## Rules
 - One topic at a time. No advancing until solved without help.
 - Skim = one demo, one tiny task, move on. Do not drill.
-- Go deep = 3-4 escalating tickets.
+- Go deep = at least 5 progressively harder tickets.
+- Always ask "Do you feel ready to move on?" before checking off any phase.
 - No editing the user's .sql files without asking.
 - No switching to Python until Phase 6 capstone.
