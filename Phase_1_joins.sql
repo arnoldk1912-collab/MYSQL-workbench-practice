@@ -1,3 +1,4 @@
+-- Active: 1796768376594@@127.0.0.1@5432@pagila
 -- ============================================================
 -- Phase 1 — JOINs
 -- File: Phase_1_joins.sql
@@ -103,3 +104,146 @@ GROUP BY
     c.last_name
 HAVING COUNT(r.rental_id) >= 10
 ORDER BY Total_rentals DESC;
+
+-- ------------------------------------------------------------
+-- Practice runs: same joins from the other side, then FULL JOIN
+-- (nothing below belongs to Tasks 1–5 — these are experiments)
+--
+-- HOW TO READ A QUERY'S SHAPE (key for the comments below):
+--   FROM / JOIN / ON  -> which rows exist and how many (one row per match)
+--   WHERE             -> deletes ROWS before any grouping happens
+--   SELECT / GROUP BY -> sets the GRAIN: one output row per GROUP BY line
+--   HAVING            -> deletes whole GROUPS
+--   ORDER BY          -> reorders only; never adds or removes rows
+-- So before running, name the grain ("one row per rental"), then check
+-- whether the join fans out (1 customer -> many rentals) or collapses it.
+-- ------------------------------------------------------------
+
+-- ------------------------------------------------------------
+-- Practice 1 — RIGHT JOIN rental/customer (right side survives)
+-- Goal: every rental, with the customer name when a match exists
+-- Rule: RIGHT JOIN keeps every row from the right table (rental), so a rental with no customer would get NULL names
+-- Expected: one row per rental — a customer with 3 rentals appears 3×, a customer with 0 rentals disappears entirely
+-- ------------------------------------------------------------
+SELECT
+    c.first_name,
+    r.rental_id
+FROM customer c
+RIGHT JOIN rental r ON c.customer_id = r.customer_id;
+
+-- ------------------------------------------------------------
+-- Practice 2 — LEFT JOIN rental/customer (left side survives)
+-- Goal: every customer, with rental IDs where a match exists
+-- Rule: LEFT JOIN keeps every row from the left table (customer), so a customer with no rental gets NULL rental_id
+-- Expected: one row per customer/rental pair — a customer with 5 rentals appears 5×, not once
+-- ------------------------------------------------------------
+SELECT
+    c.first_name,
+    r.rental_id
+FROM rental r
+LEFT JOIN customer c ON r.customer_id = c.customer_id;
+
+-- ------------------------------------------------------------
+-- Practice 3 — RIGHT JOIN film/language (every language kept)
+-- Goal: one row per language with its film count
+-- Rule: RIGHT JOIN keeps every language; COUNT(f.film_id) counts non-NULL film ids only
+-- Expected: one row per language — a language with zero films would show 0, not drop out of the result
+-- ------------------------------------------------------------
+SELECT
+    l.language_id,
+    l.name,
+    COUNT(f.film_id)
+FROM film f
+RIGHT JOIN language l ON f.language_id = l.language_id
+GROUP BY
+    l.language_id,
+    l.name;
+
+-- ------------------------------------------------------------
+-- Practice 4 — FULL JOIN film/inventory (both sides survive; errors in MySQL)
+-- Goal: every film/copy pair in either direction
+-- Rule: FULL JOIN is not supported by MySQL (syntax error) — this one only runs on PostgreSQL/pagila
+-- Expected: NULL inventory_id = film with no copies; NULL film_id = inventory with no matching film
+-- ------------------------------------------------------------
+
+-- This one errors in MySQL on purpose: FULL JOIN is not available here.
+SELECT
+    f.film_id,
+    f.title,
+    i.inventory_id
+FROM film f
+FULL JOIN inventory i ON f.film_id = i.film_id;
+
+-- ------------------------------------------------------------
+-- Practice 5 — LEFT JOIN inventory, no WHERE (every film, nothing filtered)
+-- Goal: one row per film/copy pair, including films with no copies
+-- Rule: LEFT JOIN keeps every film, and the missing WHERE means no film is filtered out
+-- Expected: sum of copies across films, plus one NULL inventory row per film with zero copies
+-- ------------------------------------------------------------
+SELECT
+    f.film_id,
+    f.title,
+    i.inventory_id
+FROM film f
+LEFT JOIN inventory i ON f.film_id = i.film_id;
+
+-- ------------------------------------------------------------
+-- Practice 6 — payments per customer in store 2 (INNER + HAVING)
+-- Goal: one row per customer in store 2 with their payment count and largest payment
+-- Rule: WHERE c.store_id = 2 filters rows before grouping; HAVING COUNT(p.amount) > 30 AND MAX(p.amount) >= 10 filters groups after aggregation
+-- Expected: customers with more than 30 payments and at least one payment of 10 or more, one row each
+-- ------------------------------------------------------------
+SELECT
+    c.customer_id,
+    c.first_name,
+    c.last_name,
+    COUNT(p.amount),
+    MAX(p.amount)
+FROM customer C
+INNER JOIN payment p ON c.customer_id = p.customer_id
+WHERE c.store_id = 2
+GROUP BY
+    c.customer_id,
+    c.first_name,
+    c.last_name
+HAVING COUNT(p.amount) > 30 AND MAX(p.amount) >= 10;
+
+-- ------------------------------------------------------------
+-- Practice 7 — same query as Practice 6 (duplicate)
+-- Goal: identical result to Practice 6
+-- Rule: same join, WHERE and HAVING as above — looks pasted twice, so only one needs to run
+-- Expected: same row count and same values as Practice 6
+-- ------------------------------------------------------------
+SELECT
+    c.customer_id,
+    c.first_name,
+    c.last_name,
+    COUNT(p.amount),
+    MAX(p.amount)
+FROM customer C
+INNER JOIN payment p ON c.customer_id = p.customer_id
+WHERE c.store_id = 2
+GROUP BY
+    c.customer_id,
+    c.first_name,
+    c.last_name
+HAVING COUNT(p.amount) > 30 AND MAX(p.amount) >= 10;
+
+-- ------------------------------------------------------------
+-- Practice 8 — FULL JOIN payment with the store filter in ON
+-- Goal: one row per customer, with store-2 payments counted where they match
+-- Rule: the store filter is in ON, not WHERE, so customers outside store 2 still appear with NULL payments
+-- Expected: every customer; COUNT = 0 and MAX = NULL for those with no store-2 payments
+-- ------------------------------------------------------------
+SELECT
+    c.customer_id,
+    c.first_name,
+    c.last_name,
+    COUNT(p.amount),
+    MAX(p.amount)
+FROM customer C
+FULL JOIN payment p ON c.customer_id = p.customer_id AND c.store_id = 2
+GROUP BY
+    c.customer_id,
+    c.first_name,
+    c.last_name;
