@@ -1,4 +1,4 @@
--- Active: 1796768376594@@127.0.0.1@5432@pagila
+-- Active: 1796768376594@@127.0.0.1@5432@northwind
 -- ============================================================
 -- Phase 1 — JOINs
 -- File: Phase_1_joins.sql
@@ -247,3 +247,50 @@ GROUP BY
     c.customer_id,
     c.first_name,
     c.last_name;
+
+-- ------------------------------------------------------------
+-- Query 9 — Order lines for one order (INNER JOIN chain)
+-- DB: Northwind (this file's connection: postgres@5432@northwind)
+--     Separate from the Sakila tasks above — salesorder/orderdetail/product
+--     do not exist in sakila.
+-- Goal: all line items of order 10248: order header, product, quantity, price
+-- Rule: salesorder -> orderdetail -> product; every table is INNER JOINed,
+--       so an order with a missing product row would drop its line
+-- Expected: one row per order detail for order_id 10248
+-- ------------------------------------------------------------
+SELECT
+    s.orderid,
+    s.orderdate,
+    p.productname,
+    o.qty,
+    o.unitprice
+FROM salesorder s
+INNER JOIN orderdetail o ON s.orderid = o.orderid
+INNER JOIN product p     ON o.productid = p.productid
+WHERE s.orderid = 10248;
+
+-- ------------------------------------------------------------
+-- Query 10 — Recent orders with customer and employee names
+-- DB: Northwind (postgres@5432@northwind)
+-- Goal: 5 most recent orders, each with customer and sales-rep names
+-- Rule: LEFT JOIN keeps every order even if the customer/employee row is missing;
+--       the filter is LIMIT, not WHERE, so no order is excluded
+-- Expected: 5 rows, newest orderdate first; NULL name if the lookup has no match
+-- Note: `c.custid::text` is valid PostgreSQL — cast custid to text before joining.
+--       In MySQL the same cast is `CAST(c.custid AS CHAR)`, and if the types
+--       already match you can drop it and just write `= c.custid`
+-- ------------------------------------------------------------
+SELECT
+    s.orderid,
+    s.orderdate,
+    c.companyname,
+    e.firstname,
+    e.lastname
+FROM salesorder s
+LEFT JOIN customer c ON s.custid = c.custid::text
+LEFT JOIN employee e ON s.empid   = e.empid
+ORDER BY s.orderdate DESC
+LIMIT 5;
+
+
+
