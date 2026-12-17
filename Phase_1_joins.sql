@@ -292,5 +292,59 @@ LEFT JOIN employee e ON s.empid   = e.empid
 ORDER BY s.orderdate DESC
 LIMIT 5;
 
+-- ------------------------------------------------------------
+-- Query 11 — Order lines over 10 units with supplier (4-table INNER JOIN)
+-- DB: Northwind (postgres@5432@northwind)
+-- Goal: every order line with qty > 10, showing order, product, supplier, and qty
+-- Rule: salesorder -> orderdetail -> product -> supplier; all INNER JOINs keep
+--       only complete matches, and WHERE o.qty > 10 filters rows before output
+-- Expected: 1,547 rows, one per qualifying order line
+-- ------------------------------------------------------------
+SELECT
+    sa.orderid,
+    p.productname,
+    su.companyname,
+    o.qty
+FROM salesorder sa
+INNER JOIN orderdetail o ON sa.orderid   = o.orderid
+INNER JOIN product p     ON o.productid  = p.productid
+INNER JOIN supplier su   ON p.supplierid = su.supplierid
+WHERE o.qty > 10;
 
+-- ------------------------------------------------------------
+-- Query 12 — Customers with no orders (LEFT JOIN + IS NULL)
+-- DB: Northwind (postgres@5432@northwind)
+-- Goal: customers who have never placed an order
+-- Rule: LEFT JOIN keeps every customer; checking the right-side PK/key
+--       (WHERE s.orderid IS NULL) isolates rows with no match
+-- Expected: 2 rows (custid 57 and 22), with NULL orderid
+-- Note: `s.custid::INT` casts varchar custid to integer to match `c.custid`
+-- ------------------------------------------------------------
+SELECT
+    c.custid,
+    c.companyname,
+    c.country,
+    s.orderid
+FROM customer c
+LEFT JOIN salesorder s ON c.custid = s.custid::INT
+WHERE s.orderid IS NULL;
+
+-- ------------------------------------------------------------
+-- Query 13 — Customers with no orders in 2008 (date filter in ON)
+-- DB: Northwind (postgres@5432@northwind)
+-- Goal: customers who placed zero orders during 2008
+-- Rule: the 2008 date filter sits in ON (not WHERE) so customers who only
+--       ordered in other years stay as NULL-padded rows for IS NULL to catch
+-- Expected: 10 rows, one per customer with no 2008 orders
+-- ------------------------------------------------------------
+SELECT
+    c.custid,
+    c.companyname,
+    c.country
+FROM customer c
+LEFT JOIN salesorder s
+    ON  c.custid     = s.custid::INT
+    AND s.orderdate >= '2008-01-01'
+    AND s.orderdate <  '2009-01-01'
+WHERE s.orderid IS NULL;
 
