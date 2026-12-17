@@ -9,13 +9,13 @@ Assumption: ~1 hour, 5 days a week. Scale if needed; order does not change.
 - Done when: can write a grouped count query unaided and pass 5 escalating tickets + confirm readiness
 
 ## Phase 1 - Joins done properly (weeks 1-2)
-- [ ] INNER JOIN
-- [ ] LEFT JOIN
-- [ ] RIGHT JOIN (learn)
-- [ ] FULL JOIN (skim - MySQL needs a UNION trick)
-- [ ] SELF JOIN (learn, light)
-- [ ] 3+ table joins
-- [ ] LEFT JOIN + IS NULL (missing data pattern)
+- [x] INNER JOIN
+- [x] LEFT JOIN
+- [x] RIGHT JOIN (learn)
+- [x] FULL JOIN (skim - pagila is Postgres, so FULL OUTER JOIN works natively, no UNION needed. MySQL would need LEFT anti-join UNION RIGHT anti-join)
+- [ ] SELF JOIN (learn, light) — deferred: revisit after Phase 6 completion
+- [x] 3+ table joins
+- [x] LEFT JOIN + IS NULL (missing data pattern)
 - Done when: can answer "who never rented" and "which films have no copies" cold
 
 ## Phase 2 - Aggregation + conditional logic (weeks 3-4)
@@ -52,7 +52,8 @@ Assumption: ~1 hour, 5 days a week. Scale if needed; order does not change.
 
 ## Current state
 - Phase 0 (GROUP BY, aggregates, WHERE vs HAVING): completed
-- Phase 1 (Joins done properly): in progress (Topic 1: INNER JOIN)
+- Phase 1 (Joins done properly): completed (SELF JOIN deferred until after Phase 6)
+- Phase 2 (Aggregation + conditional logic): in progress (GROUP BY next)
 
 ## Rules
 - One topic at a time. No advancing until solved without help.
