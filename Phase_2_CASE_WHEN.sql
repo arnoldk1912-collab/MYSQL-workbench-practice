@@ -31,7 +31,7 @@ ORDER BY COUNT(orderid) DESC;
 -- ------------------------------------------------------------
 SELECT
     c.categoryname,
-    ROUND(SUM(od.unitprice * od.qty * (1 - od.discount)), 2) AS Total_revenue
+    ROUND(SUM(od.unitprice * od.qty * (1 - od.discount)), 2) AS Total_revenue 
 FROM category c
 INNER JOIN product p
     ON c.categoryid = p.categoryid
@@ -52,7 +52,7 @@ SELECT
     e.empid,
     e.firstname,
     e.lastname,
-    COUNT(so.orderid) AS order_count,
+    COUNT(so.orderid) AS order_count 
     ROUND(SUM(so.freight), 2) AS total_freight
 FROM employee e
 INNER JOIN salesorder so
@@ -74,7 +74,7 @@ LIMIT 5;
 -- ------------------------------------------------------------
 SELECT
     s.companyname,
-    ROUND(AVG(so.freight), 2) AS avg_freight,
+    ROUND(AVG(so.freight), 2) AS avg_freight 
     ROUND(SUM(so.freight), 2) AS total_freight
 FROM shipper s
 INNER JOIN salesorder so
@@ -93,7 +93,7 @@ ORDER BY total_freight DESC;
 SELECT
     shipcountry,
     EXTRACT(YEAR FROM orderdate) AS order_year,
-    COUNT(orderid) AS order_count
+    COUNT(orderid) AS order_count 
 FROM salesorder
 GROUP BY
     shipcountry,
@@ -114,7 +114,7 @@ SELECT
     COUNT(orderid) AS order_count
 FROM salesorder
 GROUP BY shipcountry
-HAVING COUNT(orderid) > 30
+HAVING COUNT(orderid) > 30 
 ORDER BY order_count DESC;
 
 
@@ -125,7 +125,7 @@ SELECT
     COUNT(orderid) AS order_count
 FROM salesorder
 GROUP BY shipcountry
-HAVING SUM(freight) > 5000
+HAVING SUM(freight) > 5000 
 ORDER BY total_freight DESC;
 
 
@@ -136,7 +136,7 @@ SELECT
     ROUND(AVG(freight), 2) AS avg_freight
 FROM salesorder
 GROUP BY shipcountry
-HAVING COUNT(orderid) >= 10
+HAVING COUNT(orderid) >= 10 
    AND AVG(freight) > 100
 ORDER BY avg_freight DESC;
 
@@ -153,4 +153,46 @@ SELECT
     COUNT(*) AS order_count
 FROM salesorder
 GROUP BY
-    freight_tier;
+    freight_tier 
+SELECT CASE WHEN freight > 100 THEN 'High'
+            WHEN freight >= 50 THEN 'Medium'
+            ELSE 'Low'
+            END AS Freight_tier,
+            COUNT(orderid) AS order_count,
+            ROUND(AVG(freight), 2) AS avg_freight
+FROM salesorder
+GROUP BY freight_tier 
+ORDER BY avg_freight DESC;
+
+SELECT CASE WHEN s.shipcountry = 'USA' THEN 'Domestic'
+            ELSE 'International'
+            END AS ship_zone,
+            COUNT(s.orderid) AS order_count
+FROM customer c
+INNER JOIN salesorder s ON c.custid = s.custid::INT
+GROUP BY ship_zone 
+ORDER BY order_count DESC;
+
+SELECT empid, COUNT(orderid) AS total_order, 
+              COUNT(CASE WHEN freight < 50 THEN 1 END) AS cheap_orders 
+              COUNT(CASE WHEN freight >= 50 THEN 1 END) AS expensive_orders 
+FROM salesorder
+GROUP BY empid
+ORDER BY empid;
+                             
+SELECT e.empid, e.firstname, COUNT(s.orderid) AS total_orders,
+       COUNT(CASE WHEN s.shipcountry = 'USA' THEN 1 END) AS usa_orders 
+       COUNT(CASE WHEN s.shipcountry <> 'USA' THEN 1 END)
+FROM employee e 
+INNER JOIN salesorder s ON e.empid = s.empid
+GROUP BY e.empid, e.firstname
+ORDER BY total_orders DESC;
+
+SELECT c.categoryname, ROUND(SUM(od.qty * od.unitprice * (1 - od.discount)), 2) AS total_revenue,
+       ROUND(SUM(CASE WHEN od.discount = 0 THEN od.qty * od.unitprice * (1 - od.discount) ELSE 0 END), 2) AS fullprice_revenue,
+       ROUND(SUM(CASE WHEN od.discount > 0 THEN od.qty * od.unitprice * (1 - od.discount) ELSE 0 END), 2) AS discounted_revenue
+FROM category c 
+INNER JOIN product p ON c.categoryid = p.categoryid
+INNER JOIN orderdetail od ON p.productid = od.productid
+GROUP BY c.categoryname
+ORDER BY total_revenue DESC; 
