@@ -19,10 +19,10 @@ Assumption: ~1 hour, 5 days a week. Scale if needed; order does not change.
 - Done when: can answer "who never rented" and "which films have no copies" cold
 
 ## Phase 2 - Aggregation + conditional logic (weeks 3-4)
-- [ ] GROUP BY (go deep)
-- [ ] HAVING (go deep)
-- [ ] CASE WHEN (go deep)
-- [ ] COALESCE / IFNULL (skim, one quick example)
+- [x] GROUP BY (tickets 1-5 done: counts per country, revenue per category, top employees by freight, per-shipper avg + total, orders per country per year)
+- [x] HAVING (tickets 1-3 done: COUNT, SUM, two conditions)
+- [x] CASE WHEN (go deep — rebuilt via plain-SELECT ladder: 3 plain tickets, COUNT step, SUM step, unaided transfer test per-employee split)
+- [x] COALESCE / IFNULL (skim, one quick example)
 - Done when: can build a summary report that filters on an aggregate
 
 ## Phase 3 - Combining sets (week 5, mostly skim)
@@ -53,7 +53,8 @@ Assumption: ~1 hour, 5 days a week. Scale if needed; order does not change.
 ## Current state
 - Phase 0 (GROUP BY, aggregates, WHERE vs HAVING): completed
 - Phase 1 (Joins done properly): completed (SELF JOIN deferred until after Phase 6)
-- Phase 2 (Aggregation + conditional logic): in progress (GROUP BY next)
+- Phase 2 (Aggregation + conditional logic): completed (GROUP BY, HAVING, CASE WHEN, COALESCE — done Dec 23)
+- Phase 3 (Combining sets): next up (UNION vs UNION ALL, INSERT INTO SELECT, EXISTS)
 
 ## Rules
 - One topic at a time. No advancing until solved without help.
