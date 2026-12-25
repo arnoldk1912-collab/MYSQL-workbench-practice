@@ -115,7 +115,12 @@ ORDER BY
 -- HAVING can use aggregate functions (COUNT/SUM/AVG); WHERE cannot.
 -- ============================================================
 
+-- ------------------------------------------------------------
 -- HAVING 1 - COUNT: only countries with more than 30 orders
+-- Goal:   Find countries that received more than 30 orders
+-- Rule:   HAVING filters grouped countries after COUNT(orderid) is calculated.
+-- Expect: One row per country that has more than 30 orders
+-- ------------------------------------------------------------
 SELECT
     shipcountry,
     COUNT(orderid) AS order_count
@@ -128,7 +133,12 @@ ORDER BY
     order_count DESC;
 
 
+-- ------------------------------------------------------------
 -- HAVING 2 - SUM: only countries whose total freight exceeds 5000
+-- Goal:   Find countries whose total freight exceeds 5000
+-- Rule:   HAVING applies the SUM(freight) condition after grouping.
+-- Expect: One row per country whose total freight exceeds 5000
+-- ------------------------------------------------------------
 SELECT
     shipcountry,
     ROUND(SUM(freight), 2) AS total_freight,
@@ -142,7 +152,12 @@ ORDER BY
     total_freight DESC;
 
 
+-- ------------------------------------------------------------
 -- HAVING 3 - two conditions: at least 10 orders and average freight above 100
+-- Goal:   Find countries that meet both order-count and average-freight thresholds
+-- Rule:   HAVING combines aggregate conditions with AND after grouping.
+-- Expect: One row per country with at least 10 orders and average freight above 100
+-- ------------------------------------------------------------
 SELECT
     shipcountry,
     COUNT(orderid) AS order_count,
@@ -339,3 +354,14 @@ SELECT
 FROM orderdetail
 WHERE
     orderid IN (10285, 10292, 10301, 10302);
+
+-- ------------------------------------------------------------
+-- Query 19 - Fill missing ship regions
+-- Goal:   Preview ship regions and replace NULL values with 'Unknown'
+-- Rule:   COALESCE returns 'Unknown' only when shipregion is NULL.
+-- Expect: Up to 10 sales-order rows with a region_filled value
+-- ------------------------------------------------------------
+SELECT orderid, shipregion,
+       COALESCE(shipregion, 'Unknown') AS region_filled
+FROM salesorder
+LIMIT 10;
