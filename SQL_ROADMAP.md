@@ -26,9 +26,9 @@ Assumption: ~1 hour, 5 days a week. Scale if needed; order does not change.
 - Done when: can build a summary report that filters on an aggregate
 
 ## Phase 3 - Combining sets (week 5, mostly skim)
-- [ ] UNION vs UNION ALL (learn, quick - when UNION ALL is the right choice)
-- [ ] INSERT INTO SELECT (learn, quick)
-- [ ] EXISTS (skim)
+- [x] UNION vs UNION ALL (learn, quick - when UNION ALL is the right choice)
+- [x] INSERT INTO SELECT (learn, quick)
+- [x] EXISTS (skim)
 - Done when: know when to combine results vs join them
 
 ## Phase 4 - Multi-step queries (weeks 6-7)
@@ -54,7 +54,8 @@ Assumption: ~1 hour, 5 days a week. Scale if needed; order does not change.
 - Phase 0 (GROUP BY, aggregates, WHERE vs HAVING): completed
 - Phase 1 (Joins done properly): completed (SELF JOIN deferred until after Phase 6)
 - Phase 2 (Aggregation + conditional logic): completed (GROUP BY, HAVING, CASE WHEN, COALESCE — done Dec 23)
-- Phase 3 (Combining sets): next up (UNION vs UNION ALL, INSERT INTO SELECT, EXISTS)
+- Phase 3 (Combining sets): completed (UNION vs UNION ALL, INSERT INTO SELECT, EXISTS — done Dec 23)
+- Phase 4 (Multi-step queries): next up (CTEs WITH ... AS go deep, subqueries skim review)
 
 ## Rules
 - One topic at a time. No advancing until solved without help.
