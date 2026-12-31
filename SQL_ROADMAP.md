@@ -32,8 +32,8 @@ Assumption: ~1 hour, 5 days a week. Scale if needed; order does not change.
 - Done when: know when to combine results vs join them
 
 ## Phase 4 - Multi-step queries (weeks 6-7)
-- [ ] CTEs WITH ... AS (go deep)
-- [ ] Subqueries (skim review only)
+- [x] CTEs WITH ... AS (go deep — 5 tickets: adapt demo, cold write, percent-of-total, winner-per-group x2 incl. 3-table join)
+- [x] Subqueries (skim review only — scalar subquery in WHERE passed first write)
 - Done when: can split a hard query into readable named steps
 
 ## Phase 5 - Window functions (weeks 8-9)
@@ -55,7 +55,8 @@ Assumption: ~1 hour, 5 days a week. Scale if needed; order does not change.
 - Phase 1 (Joins done properly): completed (SELF JOIN deferred until after Phase 6)
 - Phase 2 (Aggregation + conditional logic): completed (GROUP BY, HAVING, CASE WHEN, COALESCE — done Dec 23)
 - Phase 3 (Combining sets): completed (UNION vs UNION ALL, INSERT INTO SELECT, EXISTS — done Dec 23)
-- Phase 4 (Multi-step queries): next up (CTEs WITH ... AS go deep, subqueries skim review)
+- Phase 4 (Multi-step queries): completed (CTEs go deep 5 tickets, subqueries skim — done Dec 23)
+- Phase 5 (Window functions): next up (ROW_NUMBER, RANK/DENSE_RANK, SUM() OVER, LAG/LEAD)
 
 ## Rules
 - One topic at a time. No advancing until solved without help.
